@@ -1,4 +1,4 @@
-# 🥗 BiteWise
+# BiteWise
 
 ### Full-Stack Smart AI Nutrition Engine & Food Tracker
 
@@ -8,45 +8,45 @@ Built with **React, TypeScript, Node.js, Express, PostgreSQL, Prisma, and OpenRo
 
 ---
 
-## 🚀 Live Demo
+## Live Demo
 
-🌐 **Frontend:** [BiteWise Live App](https://bitwise-kappa.vercel.app/)
+**Frontend:** [BiteWise Live App](https://bitwise-kappa.vercel.app/)
 
-⚙️ **Backend Health API:** [BiteWise Backend API](https://bitewise-backend-kpqn.onrender.com/api/v1/health)
+**Backend Health API:** [BiteWise Backend API](https://bitewise-backend-kpqn.onrender.com/api/v1/health)
 
-📦 **GitHub Repository:** [BiteWise GitHub Repository](https://github.com/tanmaynanaware20/Bitwise)
+**GitHub Repository:** [BiteWise GitHub Repository](https://github.com/tanmaynanaware20/Bitwise)
 
 ---
 
-## ✨ Why BiteWise?
+##  Why BiteWise?
 
 Traditional food trackers often require users to manually search through large nutrition databases.
 
 **BiteWise makes the process smarter.**
 
-📸 Take a food photo → 🤖 AI recognizes the meal → 🧮 Nutrition is calculated → 📊 Meal is tracked → 🪙 Rewards keep you engaged.
+ Take a food photo →  AI recognizes the meal →  Nutrition is calculated →  Meal is tracked →  Rewards keep you engaged.
 
 The goal is to make nutrition tracking **fast, intelligent, interactive, and accessible**.
 
 ---
 
-## 🔥 Core Features
+##  Core Features
 
-### 🤖 1. Smart AI Assistant
+###  1. Smart AI Assistant
 
 Interact with BiteWise using natural language or food images.
 
-* 📝 Text-based meal parsing
-* 📸 Food photo recognition
-* 👁️ Multimodal AI vision
-* 🍱 Automatic food identification
-* 🧠 AI-powered nutrition understanding
-* 🔧 Tool-calling engine for structured actions
-* ☁️ Powered by OpenRouter Cloud AI
+*  Text-based meal parsing
+*  Food photo recognition
+*  Multimodal AI vision
+*  Automatic food identification
+*  AI-powered nutrition understanding
+*  Tool-calling engine for structured actions
+*  Powered by OpenRouter Cloud AI
 
 ---
 
-### 🧮 2. 100g / 100ml Food Diary Math
+###  2. 100g / 100ml Food Diary Math
 
 BiteWise uses standardized nutrition calculations to accurately scale food portions.
 
@@ -66,74 +66,74 @@ This allows nutrition values to be calculated consistently for different serving
 
 Tracked metrics include:
 
-* 🔥 Calories
-* 💪 Protein
-* 🍚 Carbohydrates
-* 🥑 Fats
+*  Calories
+*  Protein
+*  Carbohydrates
+*  Fats
 
 ---
 
-### 🪙 3. BiteCoins Rewards Store
+###  3. BiteCoins Rewards Store
 
 Nutrition tracking becomes more engaging with gamification.
 
 Users can:
 
-* 🪙 Earn BiteCoins
-* 💰 Track their coin balance
-* 🎁 Access rewards
-* 🎟️ Generate instant promotional coupon codes
-* 🏆 Stay motivated through a reward-based experience
+*  Earn BiteCoins
+*  Track their coin balance
+*  Access rewards
+*  Generate instant promotional coupon codes
+*  Stay motivated through a reward-based experience
 
 ---
 
-### 🔐 4. Step 1 Authentication Gate
+###  4. Step 1 Authentication Gate
 
 BiteWise protects user sessions while keeping the experience frictionless.
 
-* 🔒 Session-based user protection
-* ⚡ Instant authentication gate
-* 👤 Guest access mode
-* 🚪 Protected application experience
+*  Session-based user protection
+*  Instant authentication gate
+*  Guest access mode
+*  Protected application experience
 
 Users can explore the application quickly without unnecessary friction.
 
 ---
 
-### 🌗 5. 0.3s Theme Morphing
+###  5. 0.3s Theme Morphing
 
 A polished interface with fast dark/light mode switching.
 
-* ☀️ Light mode
-* 🌙 Dark mode
-* ⚡ Class-based theme switching
-* 🎨 Smooth 0.3-second visual transition
-* 📱 Responsive UI
+*  Light mode
+*  Dark mode
+*  Class-based theme switching
+*  Smooth 0.3-second visual transition
+*  Responsive UI
 
 ---
 
-## 🏗️ Tech Stack
+##  Tech Stack
 
 | Layer                  | Technologies                      |
 | ---------------------- | --------------------------------- |
-| 🎨 Frontend            | React 18, Vite, TypeScript        |
-| 💅 Styling             | Tailwind CSS                      |
-| 🔄 State / Data        | TanStack React Query              |
-| 🎯 Icons               | Lucide Icons                      |
-| ⚙️ Backend             | Node.js, Express.js, TypeScript   |
-| 🛡️ Validation         | Zod Payload Validation            |
-| 🔌 API                 | REST API                          |
-| 🤖 AI                  | OpenRouter Cloud AI, GPT-4o-mini  |
-| 👁️ Vision             | Multimodal Food Photo Recognition |
-| 🧰 AI Engine           | Tool Calling                      |
-| 🗄️ Database           | PostgreSQL                        |
-| 🔷 ORM                 | Prisma                            |
-| ☁️ Frontend Deployment | Vercel                            |
-| 🚀 Backend Deployment  | Render                            |
+|  Frontend            | React 18, Vite, TypeScript        |
+|  Styling             | Tailwind CSS                      |
+|  State / Data        | TanStack React Query              |
+|  Icons               | Lucide Icons                      |
+|  Backend             | Node.js, Express.js, TypeScript   |
+|  Validation         | Zod Payload Validation            |
+|  API                 | REST API                          |
+|  AI                  | OpenRouter Cloud AI, GPT-4o-mini  |
+|  Vision             | Multimodal Food Photo Recognition |
+|  AI Engine           | Tool Calling                      |
+|  Database           | PostgreSQL                        |
+|  ORM                 | Prisma                            |
+|  Frontend Deployment | Vercel                            |
+|  Backend Deployment  | Render                            |
 
 ---
 
-## 🧠 AI Architecture
+##  AI Architecture
 
 BiteWise uses an AI pipeline designed around structured application actions rather than simply generating text.
 
@@ -144,7 +144,7 @@ BiteWise uses an AI pipeline designed around structured application actions rath
                            │
               ┌────────────┴────────────┐
               │                         │
-         📝 Text Input             📸 Food Image
+          Text Input              Food Image
               │                         │
               └────────────┬────────────┘
                            ↓
@@ -174,7 +174,7 @@ BiteWise uses an AI pipeline designed around structured application actions rath
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 BiteWise/
@@ -220,9 +220,9 @@ BiteWise/
 
 ---
 
-## ⚙️ Getting Started
+##  Getting Started
 
-### 1️⃣ Clone the Repository
+### 1⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/tanmaynanaware20/Bitwise.git
@@ -231,7 +231,7 @@ cd Bitwise
 
 ---
 
-### 2️⃣ Install Frontend Dependencies
+### 2⃣ Install Frontend Dependencies
 
 ```bash
 cd frontend
@@ -240,7 +240,7 @@ npm install
 
 ---
 
-### 3️⃣ Configure Frontend Environment
+### 3⃣ Configure Frontend Environment
 
 Create a `.env` file inside the frontend directory:
 
@@ -250,7 +250,7 @@ VITE_API_URL=http://localhost:5000/api/v1
 
 ---
 
-### 4️⃣ Start the Frontend
+### 4⃣ Start the Frontend
 
 ```bash
 npm run dev
@@ -260,7 +260,7 @@ The Vite development server will start locally.
 
 ---
 
-### 5️⃣ Install Backend Dependencies
+### 5⃣ Install Backend Dependencies
 
 Open another terminal:
 
@@ -271,7 +271,7 @@ npm install
 
 ---
 
-### 6️⃣ Configure Backend Environment
+### 6⃣ Configure Backend Environment
 
 Create a `.env` file:
 
@@ -283,11 +283,11 @@ DATABASE_URL="your_postgresql_connection_string"
 OPENROUTER_API_KEY="your_openrouter_api_key"
 ```
 
-> 🔐 Never commit API keys, database credentials, or other secrets to GitHub.
+>  Never commit API keys, database credentials, or other secrets to GitHub.
 
 ---
 
-### 7️⃣ Configure Prisma
+### 7⃣ Configure Prisma
 
 Generate Prisma Client:
 
@@ -303,7 +303,7 @@ npx prisma migrate dev
 
 ---
 
-### 8️⃣ Start the Backend
+### 8⃣ Start the Backend
 
 ```bash
 npm run dev
@@ -317,7 +317,7 @@ http://localhost:5000/api/v1
 
 ---
 
-## 🌐 Deployment
+##  Deployment
 
 ### Frontend — Vercel
 
@@ -337,7 +337,7 @@ Production health endpoint:
 
 ---
 
-## 🔐 Environment Variables
+##  Environment Variables
 
 ### Frontend
 
@@ -357,25 +357,25 @@ Keep environment variables private and add `.env` to `.gitignore`.
 
 ---
 
-## 🔄 Application Flow
+##  Application Flow
 
 ```text
-👤 User
+ User
   │
   ├── Login / Guest Access
   │
   ↓
-🏠 BiteWise Dashboard
+ BiteWise Dashboard
   │
-  ├── 📝 Enter Meal
+  ├──  Enter Meal
   │
-  ├── 📸 Upload / Capture Food
-  │
-  ↓
-🤖 AI Food Recognition
+  ├──  Upload / Capture Food
   │
   ↓
-🧮 Nutrition Calculation
+ AI Food Recognition
+  │
+  ↓
+ Nutrition Calculation
   │
   ├── Calories
   ├── Protein
@@ -383,75 +383,75 @@ Keep environment variables private and add `.env` to `.gitignore`.
   └── Fats
   │
   ↓
-📔 Food Diary
+ Food Diary
   │
   ↓
-🪙 BiteCoins
+ BiteCoins
   │
   ↓
-🎁 Rewards Store
+ Rewards Store
 ```
 
 ---
 
-## 🛡️ Engineering Highlights
+##  Engineering Highlights
 
 BiteWise demonstrates practical full-stack engineering concepts including:
 
-* ⚛️ Component-based React architecture
-* 🟦 End-to-end TypeScript development
-* 🔌 RESTful API architecture
-* 🛡️ Runtime request validation using Zod
-* 🔷 Type-safe database access with Prisma
-* 🐘 PostgreSQL relational data modeling
-* 🤖 LLM integration through OpenRouter
-* 👁️ Multimodal AI processing
-* 🧰 AI tool-calling workflows
-* 🔄 Server-state management with TanStack React Query
-* 🌐 Cloud deployment with Vercel and Render
-* 📱 Responsive modern UI
-* 🌗 Dynamic theme architecture
+*  Component-based React architecture
+*  End-to-end TypeScript development
+*  RESTful API architecture
+*  Runtime request validation using Zod
+*  Type-safe database access with Prisma
+*  PostgreSQL relational data modeling
+*  LLM integration through OpenRouter
+*  Multimodal AI processing
+*  AI tool-calling workflows
+*  Server-state management with TanStack React Query
+*  Cloud deployment with Vercel and Render
+*  Responsive modern UI
+*  Dynamic theme architecture
 
 ---
 
-## 📊 What Makes BiteWise Different?
+##  What Makes BiteWise Different?
 
 | Feature                     | BiteWise |
 | --------------------------- | :------: |
-| AI Meal Understanding       |     ✅    |
-| Food Photo Recognition      |     ✅    |
-| Natural Language Meal Input |     ✅    |
-| Portion Scaling             |     ✅    |
-| Nutrition Tracking          |     ✅    |
-| Protein / Carbs / Fats      |     ✅    |
-| Gamified Rewards            |     ✅    |
-| Promo Coupon Generation     |     ✅    |
-| Guest Access                |     ✅    |
-| Dark / Light Mode           |     ✅    |
-| Full-Stack TypeScript       |     ✅    |
-| PostgreSQL + Prisma         |     ✅    |
-| Cloud Deployment            |     ✅    |
+| AI Meal Understanding       |         |
+| Food Photo Recognition      |         |
+| Natural Language Meal Input |         |
+| Portion Scaling             |         |
+| Nutrition Tracking          |         |
+| Protein / Carbs / Fats      |         |
+| Gamified Rewards            |         |
+| Promo Coupon Generation     |         |
+| Guest Access                |         |
+| Dark / Light Mode           |         |
+| Full-Stack TypeScript       |         |
+| PostgreSQL + Prisma         |         |
+| Cloud Deployment            |         |
 
 ---
 
-## 🚀 Future Improvements
+##  Future Improvements
 
 Potential future enhancements include:
 
-* 📈 Advanced nutrition analytics
-* 📊 Weekly and monthly nutrition reports
-* 🎯 Personalized nutrition goals
-* 🧠 More advanced AI food recommendations
-* 🍽️ Personalized meal planning
-* 🏆 Leaderboards and achievement systems
-* 📱 PWA / mobile application
-* 🔔 Smart nutrition reminders
-* 🧬 Personalized dietary profiles
-* 📷 Improved regional food recognition
+*  Advanced nutrition analytics
+*  Weekly and monthly nutrition reports
+*  Personalized nutrition goals
+*  More advanced AI food recommendations
+*  Personalized meal planning
+*  Leaderboards and achievement systems
+*  PWA / mobile application
+*  Smart nutrition reminders
+*  Personalized dietary profiles
+*  Improved regional food recognition
 
 ---
 
-## 👨‍💻 Author
+##  Author
 
 ### Tanmay Nanaware
 
@@ -459,9 +459,9 @@ Computer Engineering Student & Full-Stack Developer
 
 Passionate about building **full-stack applications, AI-powered products, and practical developer-focused solutions.**
 
-🔗 **GitHub:** [Tanmay Nanaware on GitHub](https://github.com/tanmaynanaware20?utm_source=chatgpt.com)
+ **GitHub:** [Tanmay Nanaware on GitHub](https://github.com/tanmaynanaware20?utm_source=chatgpt.com)
 
-🔗 **Project Repository:** [BiteWise Repository](https://github.com/tanmaynanaware20/Bitwise?utm_source=chatgpt.com)
+ **Project Repository:** [BiteWise Repository](https://github.com/tanmaynanaware20/Bitwise?utm_source=chatgpt.com)
 
 ---
 
@@ -470,19 +470,19 @@ Passionate about building **full-stack applications, AI-powered products, and pr
 If you find **BiteWise** interesting or useful:
 
 ⭐ Star the repository
-🍴 Fork the project
-🐛 Report issues
-💡 Suggest improvements
-🤝 Contribute to the project
+ Fork the project
+ Report issues
+ Suggest improvements
+ Contribute to the project
 
 ---
 
 <div align="center">
 
-### 🥗 Eat Smarter. Track Better. Live Better.
+###  Eat Smarter. Track Better. Live Better.
 
 **BiteWise — Full-Stack Smart AI Nutrition Engine & Food Tracker**
 
-Made with ❤️ by **Tanmay Nanaware**
+Made with  by **Tanmay Nanaware**
 
 </div>
