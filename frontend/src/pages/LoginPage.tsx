@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
-import { Apple, AlertCircle, Loader2, Lock, ShieldCheck, UserPlus } from 'lucide-react';
+import { AuthShowcaseLayout } from '../components/auth/AuthShowcaseLayout';
+import { BiteWiseLogo } from '../components/ui/BiteWiseLogo';
+import { AlertCircle, Loader2, UserPlus } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, isLoading, error, clearError } = useAuth();
+  const { login, isAuthenticated, isLoading, error, clearError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,23 +30,15 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-lg mx-auto flex flex-col items-center py-6">
-      {/* Step 1 Lock Indicator Banner */}
-      <div className="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FF9466]/15 border border-[#FF9466]/40 text-[#C84A20] dark:text-[#FF9466] text-xs font-black uppercase tracking-wider">
-        <Lock className="w-3.5 h-3.5" />
-        <span>Step 1: Account Authentication Gate</span>
-      </div>
-
-      <Card className="w-full p-8 shadow-2xl flex flex-col gap-6 border-[#FF9466]/30 dark:border-slate-700">
+    <AuthShowcaseLayout>
+      <Card className="w-full p-7 sm:p-8 shadow-2xl shadow-[#FF9466]/10 dark:shadow-black/40 flex flex-col gap-6 bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border-[#FF9466]/30 dark:border-slate-700/80">
         <div className="flex flex-col items-center text-center gap-2">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FF9466] to-[#E0663B] text-white flex items-center justify-center shadow-lg shadow-[#FF9466]/30 mb-1">
-            <Apple className="w-8 h-8 fill-current" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-            Welcome to BiteWise
-          </h1>
+          <BiteWiseLogo size="lg" className="mb-1" />
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            Welcome back
+          </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-sm">
-            Please sign in or create an account to unlock your Smart AI Nutrition Engine & Food Diary.
+            Sign in to your BiteWise nutrition workspace.
           </p>
         </div>
 
@@ -57,7 +55,7 @@ export const LoginPage: React.FC = () => {
             className="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-center flex items-center justify-center gap-1"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            Create Account (Step 1)
+            Create Account
           </Link>
         </div>
 
@@ -96,19 +94,14 @@ export const LoginPage: React.FC = () => {
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Unlocking Features...
+                Signing In...
               </>
             ) : (
-              'Sign In & Unlock Features'
+              'Sign In'
             )}
           </Button>
         </form>
-
-        <div className="flex items-center justify-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-slate-400 text-[11px] font-semibold">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
-          <span>Encrypted Cloud Authentication & Anti-Abuse Protection</span>
-        </div>
       </Card>
-    </div>
+    </AuthShowcaseLayout>
   );
 };

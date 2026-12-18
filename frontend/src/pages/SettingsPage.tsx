@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from '../components/ui/Card';
 import { useTheme } from '../context/ThemeContext';
-import { Settings, Moon, Sun, Shield, Bell, Smartphone } from 'lucide-react';
+import { Settings, Moon, Sun, Smartphone } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();

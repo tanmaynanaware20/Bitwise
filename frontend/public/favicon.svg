@@ -1,4 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFBE91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.91 4.91 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" fill="#FFBE91" fill-opacity="0.2"/>
-  <path d="M10 2c1 .5 2 2 2 5"/>
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bwFavGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB084" />
+      <stop offset="55%" stop-color="#FF7E4F" />
+      <stop offset="100%" stop-color="#DC4C26" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bwFavGrad)" />
+  <path d="M31.5 19.5C31.5 14.5 36.2 11 41 11.5C41.2 16.3 37.2 20.2 31.5 19.5Z" fill="#FFFFFF" fill-opacity="0.92" />
+  <path d="M32 21.5C23.4 21.5 17 28 17 36.5C17 45 23.4 51.5 32 51.5C39.8 51.5 46 46 46.8 38.6C42.2 38.1 38.6 34.2 38.6 29.4C38.6 26.8 39.7 24.4 41.5 22.8C38.8 21.9 35.5 21.5 32 21.5Z" fill="#FFFFFF" />
+  <path d="M24 37.5C24.8 41.5 28.2 44.2 32.3 44.2" stroke="#FF7E4F" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M47 17L48.6 21.4L53 23L48.6 24.6L47 29L45.4 24.6L41 23L45.4 21.4L47 17Z" fill="#FFF7ED" />
 </svg>

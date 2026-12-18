@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { API_BASE_URL } from '../lib/api';
 
 export interface UserProfile {
   id: string;
@@ -22,6 +23,8 @@ interface AuthContextType {
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   signup: (fullName: string, email: string, password: string, referralCode?: string) => Promise<boolean>;
+  updateUser: (updated: UserProfile) => void;
+  refreshUser: () => Promise<void>;
   logout: () => void;
   clearError: () => void;
 }
@@ -38,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
     }
-    return null; // Require login/signup first
+    return null;
   });
 
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('bitewise_token') || null);
@@ -47,11 +50,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearError = () => setError(null);
 
+  const updateUser = (updated: UserProfile) => {
+    setUser(updated);
+    localStorage.setItem('bitewise_user', JSON.stringify(updated));
+  };
+
+  const refreshUser = async () => {
+    const currentToken = localStorage.getItem('bitewise_token');
+    if (!currentToken) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+        headers: { Authorization: `Bearer ${currentToken}` },
+      });
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.success && data.data) {
+        updateUser(data.data);
+      }
+    } catch {
+      // Keep cached user if backend is temporarily unreachable
+    }
+  };
+
+  useEffect(() => {
+    refreshUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const login = async (email: string, password: string): Promise<boolean> => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetch('http://localhost:5000/api/v1/auth/login', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -72,24 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return true;
     } catch {
-      // Offline fallback login for testing
-      if (password.length >= 1) {
-        const fallbackUser: UserProfile = {
-          id: `usr-${Date.now()}`,
-          email,
-          fullName: email.split('@')[0] || 'BiteWise Member',
-          referralCode: 'BW-WELCOME',
-          bitecoinBalance: 150,
-          macroTargets: { daily_calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 65 },
-        };
-        setUser(fallbackUser);
-        setToken(`fallback_${Date.now()}`);
-        localStorage.setItem('bitewise_user', JSON.stringify(fallbackUser));
-        localStorage.setItem('bitewise_token', `fallback_${Date.now()}`);
-        setIsLoading(false);
-        return true;
-      }
-      setError('Authentication error. Please check your credentials.');
+      setError('Unable to reach backend server on http://localhost:5000. Ensure the backend is running.');
       setIsLoading(false);
       return false;
     }
@@ -104,7 +120,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetch('http://localhost:5000/api/v1/auth/signup', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullName, email, password, referralCode }),
@@ -125,20 +141,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return true;
     } catch {
-      const fallbackUser: UserProfile = {
-        id: `usr-${Date.now()}`,
-        email,
-        fullName,
-        referralCode: `BW-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
-        bitecoinBalance: 100,
-        macroTargets: { daily_calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 65 },
-      };
-      setUser(fallbackUser);
-      setToken(`fallback_${Date.now()}`);
-      localStorage.setItem('bitewise_user', JSON.stringify(fallbackUser));
-      localStorage.setItem('bitewise_token', `fallback_${Date.now()}`);
+      setError('Unable to reach backend server on http://localhost:5000. Ensure the backend is running.');
       setIsLoading(false);
-      return true;
+      return false;
     }
   };
 
@@ -159,6 +164,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         error,
         login,
         signup,
+        updateUser,
+        refreshUser,
         logout,
         clearError,
       }}
@@ -168,6 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used within an AuthProvider');

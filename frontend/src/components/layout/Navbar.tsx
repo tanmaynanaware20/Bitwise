@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { BiteCoinBadge } from '../ui/BiteCoinBadge';
+import { BiteWiseLogo } from '../ui/BiteWiseLogo';
 import { useAuth } from '../../context/AuthContext';
 import {
   Sparkles,
@@ -10,7 +11,6 @@ import {
   Award,
   Share2,
   User,
-  Apple,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -34,9 +34,7 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* BiteWise Brand Logo -> Navigates to Main Page (Dashboard) */}
         <Link to="/" onClick={handleLogoClick} className="flex items-center gap-2.5 shrink-0 group" title="Return to BiteWise Main Page">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FF9466] to-[#E0663B] text-white flex items-center justify-center shadow-md shadow-[#FF9466]/30 group-hover:scale-105 transition-transform duration-300">
-            <Apple className="w-6 h-6 fill-current" />
-          </div>
+          <BiteWiseLogo size="md" className="group-hover:scale-105 transition-transform duration-300" />
           <div className="flex flex-col">
             <span className="font-black text-lg text-slate-900 dark:text-white leading-none tracking-tight">
               Bite<span className="text-[#FF9466]">Wise</span>
@@ -71,7 +69,7 @@ export const Navbar: React.FC = () => {
 
         {/* Action Controls & User Profile */}
         <div className="flex items-center gap-3">
-          <BiteCoinBadge amount={user?.bitecoinBalance || 240} size="md" />
+          <BiteCoinBadge amount={user?.bitecoinBalance ?? 0} size="md" />
           <ThemeToggle />
 
           <Link

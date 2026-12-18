@@ -1,14 +1,39 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL, getAuthHeaders } from '../lib/api';
 import { Share2, Copy, Check, ShieldCheck, Users, Coins, Gift } from 'lucide-react';
 
 export const ReferralPage: React.FC = () => {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
+  const [referralLink, setReferralLink] = useState(
+    `http://localhost:5173/signup?ref=${user?.referralCode || 'BW-WELCOME'}`
+  );
+  const [stats, setStats] = useState({ totalReferred: 0, verifiedReferred: 0, totalCoinsEarned: 0 });
 
-  const referralLink = `https://bitewise.app/signup?ref=${user?.referralCode || 'BW-WELCOME'}`;
+  useEffect(() => {
+    const loadReferrals = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/referrals`, {
+          headers: getAuthHeaders(),
+        });
+        const json = await res.json();
+        if (res.ok && json.success && json.data) {
+          setReferralLink(json.data.referralLink);
+          setStats({
+            totalReferred: json.data.totalReferred ?? 0,
+            verifiedReferred: json.data.verifiedReferred ?? 0,
+            totalCoinsEarned: json.data.totalCoinsEarned ?? 0,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load referral stats:', err);
+      }
+    };
+    loadReferrals();
+  }, [user?.id]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralLink);
@@ -33,6 +58,37 @@ export const ReferralPage: React.FC = () => {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Referral Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Referred</span>
+            <p className="text-xl font-black text-slate-900 dark:text-white">{stats.totalReferred}</p>
+          </div>
+        </Card>
+        <Card className="p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Verified Friends</span>
+            <p className="text-xl font-black text-slate-900 dark:text-white">{stats.verifiedReferred}</p>
+          </div>
+        </Card>
+        <Card className="p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+            <Coins className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Coins Earned</span>
+            <p className="text-xl font-black text-slate-900 dark:text-white">{stats.totalCoinsEarned}</p>
+          </div>
+        </Card>
       </div>
 
       {/* Referral Link & Code Card */}

@@ -23,7 +23,7 @@ interface ChatMessage {
   image?: string;
   toolCall?: {
     name: string;
-    args: Record<string, any>;
+    args: Record<string, unknown>;
     status: 'executing' | 'completed';
     resultSummary?: string;
   };

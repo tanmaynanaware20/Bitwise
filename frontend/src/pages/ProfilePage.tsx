@@ -1,26 +1,40 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
-import { User, Target, Copy, Check, LogOut, Save, ShieldCheck, Mail } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../lib/api';
+import { User, Target, Copy, Check, LogOut, Save, ShieldCheck } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, updateUser, logout } = useAuth();
   const [copied, setCopied] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Profile Edit State
-  const [fullName, setFullName] = useState(user?.fullName || 'Alex Morgan');
-  const [email, setEmail] = useState(user?.email || 'demo@bitewise.app');
+  const [fullName, setFullName] = useState(user?.fullName || '');
+  const [email, setEmail] = useState(user?.email || '');
 
   // Macro Targets State
   const [dailyCalories, setDailyCalories] = useState(user?.macroTargets.daily_calories || 2000);
   const [protein, setProtein] = useState(user?.macroTargets.protein_g || 150);
   const [carbs, setCarbs] = useState(user?.macroTargets.carbs_g || 200);
   const [fat, setFat] = useState(user?.macroTargets.fat_g || 65);
+
+  useEffect(() => {
+    if (user) {
+      setFullName(user.fullName || '');
+      setEmail(user.email || '');
+      setDailyCalories(user.macroTargets?.daily_calories ?? 2000);
+      setProtein(user.macroTargets?.protein_g ?? 150);
+      setCarbs(user.macroTargets?.carbs_g ?? 200);
+      setFat(user.macroTargets?.fat_g ?? 65);
+    }
+  }, [user]);
 
   const handleCopyReferral = () => {
     if (user?.referralCode) {
@@ -30,23 +44,39 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (user) {
-      const updatedUser = {
-        ...user,
-        fullName,
-        email,
-        macroTargets: {
-          daily_calories: Number(dailyCalories),
-          protein_g: Number(protein),
-          carbs_g: Number(carbs),
-          fat_g: Number(fat),
-        },
-      };
-      localStorage.setItem('bitewise_user', JSON.stringify(updatedUser));
+    setSaveError(null);
+    if (!user || isSaving) return;
+    setIsSaving(true);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/user/profile`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          fullName,
+          email,
+          macroTargets: {
+            daily_calories: Number(dailyCalories),
+            protein_g: Number(protein),
+            carbs_g: Number(carbs),
+            fat_g: Number(fat),
+          },
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setSaveError(json.error?.message || 'Failed to save profile.');
+        return;
+      }
+      updateUser(json.data);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
+    } catch {
+      setSaveError('Unable to connect to backend API.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -86,7 +116,13 @@ export const ProfilePage: React.FC = () => {
       {saveSuccess && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 p-3 rounded-2xl text-xs font-bold flex items-center gap-2">
           <ShieldCheck className="w-4 h-4" />
-          <span>Profile and daily nutrition targets saved successfully!</span>
+          <span>Profile and daily nutrition targets saved to PostgreSQL!</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 p-3 rounded-2xl text-xs font-bold">
+          {saveError}
         </div>
       )}
 
@@ -172,9 +208,9 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <Button type="submit" variant="primary" size="md" className="font-bold">
+          <Button type="submit" variant="primary" size="md" className="font-bold" disabled={isSaving}>
             <Save className="w-4 h-4 mr-2" />
-            Save Profile & Goals
+            {isSaving ? 'Saving...' : 'Save Profile & Goals'}
           </Button>
         </Card>
       </form>

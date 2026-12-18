@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { BiteCoinBadge } from '../components/ui/BiteCoinBadge';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL, getAuthHeaders } from '../lib/api';
 import {
   Award,
   Sparkles,
@@ -22,90 +23,124 @@ interface RewardItem {
   title: string;
   description: string;
   cost: number;
-  category: 'AI Plans' | 'Themes' | 'Discounts' | 'Downloads';
-  icon: React.ReactNode;
-  couponPrefix: string;
+  category: string;
+  icon?: React.ReactNode;
+  couponPrefix?: string;
 }
 
 interface UnlockedReward {
+  id?: string;
   rewardId: string;
   title: string;
   couponCode: string;
   unlockedAt: string;
 }
 
+function getCategoryIcon(category: string): React.ReactNode {
+  switch (category) {
+    case 'AI Plans':
+      return <Sparkles className="w-5 h-5 text-[#81D4FA] dark:text-[#38BDF8]" />;
+    case 'Themes':
+      return <Zap className="w-5 h-5 text-amber-500" />;
+    case 'Discounts':
+      return <Tag className="w-5 h-5 text-emerald-500" />;
+    default:
+      return <FileText className="w-5 h-5 text-rose-500" />;
+  }
+}
+
 export const RewardsStorePage: React.FC = () => {
-  const { user } = useAuth();
-  const [balance, setBalance] = useState<number>(user?.bitecoinBalance || 240);
+  const { user, updateUser } = useAuth();
+  const [balance, setBalance] = useState<number>(user?.bitecoinBalance ?? 0);
+  const [rewards, setRewards] = useState<RewardItem[]>([]);
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
   const [redeemedCode, setRedeemedCode] = useState<string | null>(null);
+  const [redeemError, setRedeemError] = useState<string | null>(null);
+  const [isRedeeming, setIsRedeeming] = useState<boolean>(false);
   const [isCopied, setIsCopied] = useState<boolean>(false);
-  const [unlockedRewards, setUnlockedRewards] = useState<UnlockedReward[]>(() => {
-    const saved = localStorage.getItem('bitewise_unlocked_rewards');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [unlockedRewards, setUnlockedRewards] = useState<UnlockedReward[]>([]);
 
-  const rewards: RewardItem[] = [
-    {
-      id: 'r1',
-      title: '7-Day High-Protein Smart AI Meal Plan',
-      description: 'Structured 7-day high protein meal plan customized to your macro targets.',
-      cost: 100,
-      category: 'AI Plans',
-      icon: <Sparkles className="w-5 h-5 text-[#81D4FA] dark:text-[#38BDF8]" />,
-      couponPrefix: 'BW-PLAN7',
-    },
-    {
-      id: 'r2',
-      title: 'Custom Obsidian OLED Dark Theme Pack',
-      description: 'Unlock exclusive pitch-black OLED dark mode theme for zero eye strain.',
-      cost: 50,
-      category: 'Themes',
-      icon: <Zap className="w-5 h-5 text-amber-500" />,
-      couponPrefix: 'BW-OLED',
-    },
-    {
-      id: 'r3',
-      title: '15% Off NutriPure Organic Protein Coupon',
-      description: 'Exclusive partner discount coupon code for clean plant-based protein powders.',
-      cost: 150,
-      category: 'Discounts',
-      icon: <Tag className="w-5 h-5 text-emerald-500" />,
-      couponPrefix: 'BW-NUTRI15',
-    },
-    {
-      id: 'r4',
-      title: 'Healthy Recipe PDF Card Bundle',
-      description: '20+ printable gourmet macro-friendly recipe cards for fast meal prep.',
-      cost: 75,
-      category: 'Downloads',
-      icon: <FileText className="w-5 h-5 text-rose-500" />,
-      couponPrefix: 'BW-RECIPE20',
-    },
-  ];
+  useEffect(() => {
+    if (typeof user?.bitecoinBalance === 'number') {
+      setBalance(user.bitecoinBalance);
+    }
+  }, [user?.bitecoinBalance]);
 
-  const handleRedeem = (reward: RewardItem) => {
-    if (balance < reward.cost) return;
-
-    const newBalance = balance - reward.cost;
-    setBalance(newBalance);
-
-    // Generate unique coupon code
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const code = `${reward.couponPrefix}-${randomSuffix}`;
-    setRedeemedCode(code);
-
-    // Add to unlocked list
-    const newUnlocked: UnlockedReward = {
-      rewardId: reward.id,
-      title: reward.title,
-      couponCode: code,
-      unlockedAt: new Date().toLocaleDateString(),
+  useEffect(() => {
+    const loadRewards = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/rewards`, {
+          headers: getAuthHeaders(),
+        });
+        const json = await res.json();
+        if (res.ok && json.success) {
+          if (Array.isArray(json.data)) {
+            setRewards(
+              json.data.map((r: RewardItem) => ({
+                ...r,
+                icon: getCategoryIcon(r.category),
+              }))
+            );
+          }
+          if (Array.isArray(json.unlocked)) {
+            setUnlockedRewards(
+              json.unlocked.map((u: UnlockedReward) => ({
+                ...u,
+                unlockedAt: new Date(u.unlockedAt).toLocaleDateString(),
+              }))
+            );
+          }
+          if (typeof json.balance === 'number') {
+            setBalance(json.balance);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load rewards from PostgreSQL:', err);
+      }
     };
+    loadRewards();
+  }, [user?.id]);
 
-    const updatedUnlocked = [newUnlocked, ...unlockedRewards];
-    setUnlockedRewards(updatedUnlocked);
-    localStorage.setItem('bitewise_unlocked_rewards', JSON.stringify(updatedUnlocked));
+  const handleRedeem = async (reward: RewardItem) => {
+    if (balance < reward.cost || isRedeeming) return;
+    setRedeemError(null);
+    setIsRedeeming(true);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/rewards/redeem`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ rewardId: reward.id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setRedeemError(json.error?.message || 'Failed to redeem reward.');
+        return;
+      }
+
+      const newBalance = json.data.newBalance;
+      const code = json.data.unlockedPayload;
+      setBalance(newBalance);
+      setSelectedReward(reward);
+      setRedeemedCode(code);
+
+      if (user) {
+        updateUser({ ...user, bitecoinBalance: newBalance });
+      }
+
+      const newUnlocked: UnlockedReward = {
+        id: json.data.redemptionId,
+        rewardId: reward.id,
+        title: reward.title,
+        couponCode: code,
+        unlockedAt: new Date(json.data.unlockedAt || Date.now()).toLocaleDateString(),
+      };
+      setUnlockedRewards((prev) => [newUnlocked, ...prev]);
+    } catch {
+      setRedeemError('Unable to reach backend server to redeem reward.');
+    } finally {
+      setIsRedeeming(false);
+    }
   };
 
   const handleCopyCode = (code: string) => {
@@ -140,6 +175,12 @@ export const RewardsStorePage: React.FC = () => {
       </section>
 
       {/* Rewards Grid */}
+      {redeemError && (
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 p-3 rounded-2xl text-xs font-bold">
+          {redeemError}
+        </div>
+      )}
+
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {rewards.map((item) => {
           const isAffordable = balance >= item.cost;
@@ -171,17 +212,14 @@ export const RewardsStorePage: React.FC = () => {
                 <BiteCoinBadge amount={item.cost} size="sm" />
 
                 <Button
-                  onClick={() => {
-                    setSelectedReward(item);
-                    handleRedeem(item);
-                  }}
-                  disabled={!isAffordable}
+                  onClick={() => handleRedeem(item)}
+                  disabled={!isAffordable || isRedeeming}
                   variant={isAffordable ? 'primary' : 'outline'}
                   size="sm"
                   className="font-bold"
                 >
                   <ShoppingBag className="w-4 h-4 mr-1.5" />
-                  {isAffordable ? 'Redeem Coupon' : 'Insufficient Coins'}
+                  {isRedeeming ? 'Redeeming...' : isAffordable ? 'Redeem Coupon' : 'Insufficient Coins'}
                 </Button>
               </div>
             </Card>

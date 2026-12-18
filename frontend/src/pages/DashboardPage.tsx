@@ -1,13 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
-import { Flame, Utensils, Sparkles, TrendingUp, Award, Share2, ArrowRight } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../lib/api';
+import { Flame, Utensils, Sparkles, Award, Share2, ArrowRight } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const macros = user?.macroTargets || { daily_calories: 2000, protein_g: 150, carbs_g: 200, fat_g: 65 };
+  const [summary, setSummary] = useState({
+    totalCalories: 0,
+    totalProteinG: 0,
+    totalCarbsG: 0,
+    totalFatG: 0,
+  });
+
+  useEffect(() => {
+    const fetchSummary = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/meals`, {
+          headers: getAuthHeaders(),
+        });
+        const json = await res.json();
+        if (res.ok && json.success && json.data?.summary) {
+          setSummary(json.data.summary);
+        }
+      } catch (err) {
+        console.error('Failed to fetch dashboard meal summary:', err);
+      }
+    };
+    fetchSummary();
+  }, [user?.id]);
+
+  const calPct = Math.min(100, Math.round((summary.totalCalories / (macros.daily_calories || 2000)) * 100));
+  const proteinPct = Math.min(100, Math.round((summary.totalProteinG / (macros.protein_g || 150)) * 100));
+  const carbsPct = Math.min(100, Math.round((summary.totalCarbsG / (macros.carbs_g || 200)) * 100));
+  const fatPct = Math.min(100, Math.round((summary.totalFatG / (macros.fat_g || 65)) * 100));
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,11 +85,13 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="mt-4">
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">1,240</span>
+              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                {Math.round(summary.totalCalories).toLocaleString()}
+              </span>
               <span className="text-sm text-slate-500 font-medium">/ {macros.daily_calories} kcal</span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
-              <div className="bg-[#FF9466] h-full rounded-full w-[62%]" />
+              <div className="bg-[#FF9466] h-full rounded-full transition-all" style={{ width: `${calPct}%` }} />
             </div>
           </div>
         </Card>
@@ -77,11 +108,13 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="mt-4">
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">105g</span>
+              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                {Math.round(summary.totalProteinG)}g
+              </span>
               <span className="text-sm text-slate-500 font-medium">/ {macros.protein_g}g</span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
-              <div className="bg-rose-500 h-full rounded-full w-[65%]" />
+              <div className="bg-rose-500 h-full rounded-full transition-all" style={{ width: `${proteinPct}%` }} />
             </div>
           </div>
         </Card>
@@ -98,11 +131,13 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="mt-4">
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">130g</span>
+              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                {Math.round(summary.totalCarbsG)}g
+              </span>
               <span className="text-sm text-slate-500 font-medium">/ {macros.carbs_g}g</span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
-              <div className="bg-amber-500 h-full rounded-full w-[61%]" />
+              <div className="bg-amber-500 h-full rounded-full transition-all" style={{ width: `${carbsPct}%` }} />
             </div>
           </div>
         </Card>
@@ -119,11 +154,13 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="mt-4">
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">42g</span>
+              <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                {Math.round(summary.totalFatG)}g
+              </span>
               <span className="text-sm text-slate-500 font-medium">/ {macros.fat_g}g</span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
-              <div className="bg-[#38BDF8] h-full rounded-full w-[64%]" />
+              <div className="bg-[#38BDF8] h-full rounded-full transition-all" style={{ width: `${fatPct}%` }} />
             </div>
           </div>
         </Card>

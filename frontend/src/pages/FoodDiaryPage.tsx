@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL, getAuthHeaders } from '../lib/api';
 import {
   Utensils,
   Plus,
@@ -37,10 +38,8 @@ interface MealEntryItem {
   source: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 export const FoodDiaryPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [activeMealType, setActiveMealType] = useState<'breakfast' | 'lunch' | 'dinner' | 'snack'>('breakfast');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -54,77 +53,33 @@ export const FoodDiaryPage: React.FC = () => {
   const [baseCarbs, setBaseCarbs] = useState<number>(18);
   const [baseFat, setBaseFat] = useState<number>(5);
   const [isAiLoading, setIsAiLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [diaryItems, setDiaryItems] = useState<Record<string, MealEntryItem[]>>({
-    breakfast: [
-      {
-        id: '1',
-        name: 'Scrambled Eggs',
-        unit: 'g',
-        portionQuantity: 100,
-        basePer100: { calories: 140, proteinG: 12, carbsG: 1, fatG: 10 },
-        calories: 140,
-        proteinG: 12,
-        carbsG: 1,
-        fatG: 10,
-        source: 'Smart AI DB',
-      },
-      {
-        id: '2',
-        name: 'Whole Milk',
-        unit: 'ml',
-        portionQuantity: 200,
-        basePer100: { calories: 60, proteinG: 3.2, carbsG: 4.8, fatG: 3.2 },
-        calories: 120,
-        proteinG: 6.4,
-        carbsG: 9.6,
-        fatG: 6.4,
-        source: 'USDA Liquid',
-      },
-    ],
-    lunch: [
-      {
-        id: '3',
-        name: 'Grilled Chicken Breast',
-        unit: 'g',
-        portionQuantity: 150,
-        basePer100: { calories: 165, proteinG: 31, carbsG: 0, fatG: 3.6 },
-        calories: 248,
-        proteinG: 46.5,
-        carbsG: 0,
-        fatG: 5.4,
-        source: 'Smart AI DB',
-      },
-    ],
-    dinner: [
-      {
-        id: '4',
-        name: 'Baked Salmon Fillet',
-        unit: 'g',
-        portionQuantity: 180,
-        basePer100: { calories: 200, proteinG: 22, carbsG: 0, fatG: 12 },
-        calories: 360,
-        proteinG: 39.6,
-        carbsG: 0,
-        fatG: 21.6,
-        source: 'Smart AI DB',
-      },
-    ],
-    snack: [
-      {
-        id: '5',
-        name: 'Greek Yogurt (Plain)',
-        unit: 'g',
-        portionQuantity: 150,
-        basePer100: { calories: 87, proteinG: 10, carbsG: 4, fatG: 2.7 },
-        calories: 130,
-        proteinG: 15,
-        carbsG: 6,
-        fatG: 4,
-        source: 'Open Food Facts',
-      },
-    ],
+    breakfast: [],
+    lunch: [],
+    dinner: [],
+    snack: [],
   });
+
+  const loadMeals = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/meals`, {
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data?.meals) {
+        setDiaryItems(json.data.meals);
+      }
+    } catch (err) {
+      console.error('Failed to load meals from PostgreSQL:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadMeals();
+  }, [user?.id]);
 
   const mealTypeConfig = [
     { type: 'breakfast', label: 'Breakfast', icon: Sun, color: 'text-amber-500 bg-amber-500/10' },
@@ -211,25 +166,32 @@ export const FoodDiaryPage: React.FC = () => {
     }
   };
 
-  const handleSaveItem = () => {
-    if (!foodName.trim()) return;
+  const handleSaveItem = async () => {
+    if (!foodName.trim() || isSaving) return;
+    setSaveError(null);
+    setIsSaving(true);
 
-    const multiplier = portionQuantity / 100;
-    const calcCalories = Math.round(baseCal * multiplier);
-    const calcProtein = Math.round(baseProtein * multiplier * 10) / 10;
-    const calcCarbs = Math.round(baseCarbs * multiplier * 10) / 10;
-    const calcFat = Math.round(baseFat * multiplier * 10) / 10;
+    const safeQty = Math.max(1, Number(portionQuantity) || 100);
+    const safeCal = Math.max(0, Number(baseCal) || 0);
+    const safeP = Math.max(0, Number(baseProtein) || 0);
+    const safeC = Math.max(0, Number(baseCarbs) || 0);
+    const safeF = Math.max(0, Number(baseFat) || 0);
 
-    const itemData: MealEntryItem = {
-      id: editingItemId || `item-${Date.now()}`,
-      name: foodName,
+    const multiplier = safeQty / 100;
+    const calcCalories = Math.round(safeCal * multiplier);
+    const calcProtein = Math.round(safeP * multiplier * 10) / 10;
+    const calcCarbs = Math.round(safeC * multiplier * 10) / 10;
+    const calcFat = Math.round(safeF * multiplier * 10) / 10;
+
+    const payload = {
+      name: foodName.trim(),
       unit: portionUnit,
-      portionQuantity,
+      portionQuantity: safeQty,
       basePer100: {
-        calories: baseCal,
-        proteinG: baseProtein,
-        carbsG: baseCarbs,
-        fatG: baseFat,
+        calories: safeCal,
+        proteinG: safeP,
+        carbsG: safeC,
+        fatG: safeF,
       },
       calories: calcCalories,
       proteinG: calcProtein,
@@ -238,21 +200,43 @@ export const FoodDiaryPage: React.FC = () => {
       source: 'Smart AI DB',
     };
 
-    setDiaryItems((prev) => {
-      const currentMealItems = prev[activeMealType] || [];
+    try {
       if (editingItemId) {
-        return {
-          ...prev,
-          [activeMealType]: currentMealItems.map((i) => (i.id === editingItemId ? itemData : i)),
-        };
+        const res = await fetch(`${API_BASE_URL}/api/v1/meals/items/${editingItemId}`, {
+          method: 'PUT',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          setSaveError(json.error?.message || 'Failed to update meal item.');
+          return;
+        }
+        await loadMeals();
+      } else {
+        const res = await fetch(`${API_BASE_URL}/api/v1/meals`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            mealType: activeMealType,
+            loggedVia: 'manual',
+            ...payload,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          setSaveError(json.error?.message || 'Failed to log meal item.');
+          return;
+        }
+        await loadMeals();
+        await refreshUser();
       }
-      return {
-        ...prev,
-        [activeMealType]: [...currentMealItems, itemData],
-      };
-    });
-
-    closeModal();
+      closeModal();
+    } catch {
+      setSaveError('Unable to reach backend server.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const openAddModal = (mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack') => {
@@ -284,13 +268,23 @@ export const FoodDiaryPage: React.FC = () => {
   const closeModal = () => {
     setShowAddModal(false);
     setEditingItemId(null);
+    setSaveError(null);
   };
 
-  const handleDeleteItem = (mealType: string, itemId: string) => {
+  const handleDeleteItem = async (mealType: string, itemId: string) => {
     setDiaryItems((prev) => ({
       ...prev,
       [mealType]: prev[mealType].filter((item) => item.id !== itemId),
     }));
+    try {
+      await fetch(`${API_BASE_URL}/api/v1/meals/${itemId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+    } catch (err) {
+      console.error('Failed to delete meal item:', err);
+      await loadMeals();
+    }
   };
 
   // Totals Calculation
@@ -593,18 +587,24 @@ export const FoodDiaryPage: React.FC = () => {
               </div>
             </div>
 
+            {saveError && (
+              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 p-2.5 rounded-xl text-xs font-bold">
+                {saveError}
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <Button variant="ghost" onClick={closeModal}>
+              <Button variant="ghost" onClick={closeModal} disabled={isSaving}>
                 Cancel
               </Button>
               <Button
                 variant="primary"
                 onClick={handleSaveItem}
-                disabled={!foodName.trim()}
+                disabled={!foodName.trim() || isSaving}
                 className="font-bold px-6"
               >
-                {editingItemId ? 'Update Item & Nutrition' : 'Log Food Item'}
+                {isSaving ? 'Saving...' : editingItemId ? 'Update Item & Nutrition' : 'Log Food Item'}
               </Button>
             </div>
           </Card>
