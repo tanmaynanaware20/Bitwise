@@ -5,9 +5,9 @@ from sqlalchemy.dialects.postgresql import ENUM, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
-theme_preference_enum = ENUM("light", "dark", "system", name="ThemePreference", create_type=False)
-meal_type_enum = ENUM("breakfast", "lunch", "dinner", "snack", name="MealType", create_type=False)
-logged_via_enum = ENUM("ai_text", "ai_photo", "barcode", "manual", name="LoggedVia", create_type=False)
+theme_preference_enum = ENUM("light", "dark", "system", name="ThemePreference", create_type=True)
+meal_type_enum = ENUM("breakfast", "lunch", "dinner", "snack", name="MealType", create_type=True)
+logged_via_enum = ENUM("ai_text", "ai_photo", "barcode", "manual", name="LoggedVia", create_type=True)
 transaction_type_enum = ENUM(
     "EARN_MEAL_LOG",
     "EARN_STREAK_BONUS",
@@ -17,10 +17,10 @@ transaction_type_enum = ENUM(
     "REDEEM_REWARD",
     "ADMIN_ADJUSTMENT",
     name="TransactionType",
-    create_type=False,
+    create_type=True,
 )
-ledger_status_enum = ENUM("PENDING", "COMPLETED", "CANCELLED", name="LedgerStatus", create_type=False)
-referral_status_enum = ENUM("PENDING", "VERIFIED", "FLAGGED", "EXPIRED", name="ReferralStatus", create_type=False)
+ledger_status_enum = ENUM("PENDING", "COMPLETED", "CANCELLED", name="LedgerStatus", create_type=True)
+referral_status_enum = ENUM("PENDING", "VERIFIED", "FLAGGED", "EXPIRED", name="ReferralStatus", create_type=True)
 
 
 def utc_now_naive() -> datetime:

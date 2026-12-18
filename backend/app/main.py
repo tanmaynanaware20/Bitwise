@@ -1,11 +1,24 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from app.database import Base, engine
+import app.models  # noqa: F401
 from app.routers import ads, ai, auth, health, meals, referrals, rewards, user
 from app.serializers import iso_now
 
-app = FastAPI(title="BiteWise API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        Base.metadata.create_all(bind=engine, checkfirst=True)
+    except Exception as err:
+        print("Database schema init warning:", err)
+    yield
+
+
+app = FastAPI(title="BiteWise API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
