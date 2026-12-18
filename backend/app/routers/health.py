@@ -15,7 +15,8 @@ def health_check(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
         database_status = "connected"
-    except Exception:
+    except Exception as err:
+        print("Health DB error:", repr(err))
         database_status = "error"
 
     return api_success(

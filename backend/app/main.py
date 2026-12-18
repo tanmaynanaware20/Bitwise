@@ -7,18 +7,30 @@ from app.database import Base, engine
 import app.models  # noqa: F401
 from app.routers import ads, ai, auth, health, meals, referrals, rewards, user
 from app.serializers import iso_now
+from seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     try:
         Base.metadata.create_all(bind=engine, checkfirst=True)
+        seed_database()
     except Exception as err:
-        print("Database schema init warning:", err)
+        print("Database schema/seed init warning:", repr(err))
     yield
 
 
 app = FastAPI(title="BiteWise API", version="1.0.0", lifespan=lifespan)
+
+def _cors_headers(request: Request) -> dict[str, str]:
+    origin = request.headers.get("origin")
+    if not origin:
+        return {}
+    return {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+        "Vary": "Origin",
+    }
 
 app.add_middleware(
     CORSMiddleware,
@@ -62,12 +74,14 @@ async def validation_exception_handler(_request: Request, exc: RequestValidation
 
 
 @app.exception_handler(Exception)
-async def unhandled_exception_handler(_request: Request, exc: Exception):
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    print("Unhandled server error:", repr(exc))
     return JSONResponse(
         status_code=500,
+        headers=_cors_headers(request),
         content={
             "success": False,
-            "error": {"code": "INTERNAL_ERROR", "message": str(exc) or "Internal Server Error"},
+            "error": {"code": "INTERNAL_ERROR", "message": "Internal Server Error"},
             "meta": {"timestamp": iso_now()},
         },
     )

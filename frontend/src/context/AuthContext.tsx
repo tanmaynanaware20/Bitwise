@@ -105,7 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return true;
     } catch {
-      setError('Unable to reach backend server on http://localhost:5000. Ensure the backend is running.');
+      setError(`Unable to reach backend server (${API_BASE_URL}). Please ensure the backend is online.`);
       setIsLoading(false);
       return false;
     }
@@ -141,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return true;
     } catch {
-      setError('Unable to reach backend server on http://localhost:5000. Ensure the backend is running.');
+      setError(`Unable to reach backend server (${API_BASE_URL}). Please ensure the backend is online.`);
       setIsLoading(false);
       return false;
     }
